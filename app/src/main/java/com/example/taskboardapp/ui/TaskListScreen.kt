@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.example.taskboardapp.DestinationScreen
@@ -56,7 +57,7 @@ fun TaskListScreen(
 
             when (state) {
                 is UiState.Loading -> {
-                    Text("Loading...", modifier = Modifier.align(Alignment.Center))
+                    Text("Loading...", modifier = Modifier.align(Alignment.Center), color = colorSet.text)
                 }
 
                 is UiState.Error -> {
@@ -69,23 +70,38 @@ fun TaskListScreen(
 
                 is UiState.Success -> {
                     val tasks = (state as UiState.Success).data
-                    LazyColumn(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(10.dp)
-                    ) {
-                        items(tasks, key = { it.id ?: 0 }) { task ->
-                            TaskItem(
-                                task = task,
-                                colorSet = colorSet,
-                                onCheckedChange = { isChecked ->
-                                    viewModel.updateTaskStatus(task.copy(status = isChecked))
-                                },
-                                onClick = {
-                                    navController.currentBackStackEntry?.savedStateHandle?.set("taskItem",task)
-                                    navController.navigate(DestinationScreen.AddEditTaskScreen.route)
-                                }
+
+                    if (tasks.isEmpty()) {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "Nothing here.\nTap + to add a task.",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = colorSet.text,
+                                textAlign = TextAlign.Center
                             )
+                        }
+                    } else {
+                        LazyColumn(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(10.dp)
+                        ) {
+                            items(tasks, key = { it.id ?: 0 }) { task ->
+                                TaskItem(
+                                    task = task,
+                                    colorSet = colorSet,
+                                    onCheckedChange = { isChecked ->
+                                        viewModel.updateTaskStatus(task.copy(status = isChecked))
+                                    },
+                                    onClick = {
+                                        navController.currentBackStackEntry?.savedStateHandle?.set("taskItem", task)
+                                        navController.navigate(DestinationScreen.AddEditTaskScreen.route)
+                                    }
+                                )
+                            }
                         }
                     }
                 }
